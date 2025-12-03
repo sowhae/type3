@@ -7,7 +7,9 @@
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
-    background: #f5f5f0;
+    background: #e8e4d8;
+    background-image:
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23e8e4d8" width="100" height="100"/><circle fill="%23d8d4c8" cx="50" cy="50" r="40" opacity="0.03"/></svg>');
 }
 
 #app {
@@ -52,69 +54,108 @@ body {
     cursor: none;
 }
 
-/* Letter cloud */
-#letter-cloud {
+/* Word input panel */
+#word-input-panel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 500;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px 40px;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    border: 3px dashed rgba(0, 0, 0, 0.2);
+}
+
+#word-input {
+    font-size: 32px;
+    padding: 12px 20px;
+    border: 3px solid #333;
+    border-radius: 4px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    background: #fff;
+    box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.1);
+    min-width: 300px;
+}
+
+#word-input:focus {
+    outline: none;
+    border-color: #000;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+}
+
+#input-hint {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #666;
+    font-style: italic;
+}
+
+/* Word blocks container */
+#word-blocks {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 10;
+    z-index: 50;
 }
 
-.letter {
+/* Individual word block */
+.word-block {
     position: absolute;
-    font-size: 48px;
-    font-weight: 300;
-    color: rgba(0, 0, 0, 0.7);
-    transition: opacity 0.2s;
+    display: inline-flex;
+    gap: 2px;
+    padding: 8px 12px;
+    background: white;
+    border: 2px solid #000;
+    box-shadow:
+        3px 3px 0px rgba(0, 0, 0, 0.3),
+        5px 5px 8px rgba(0, 0, 0, 0.15);
+    cursor: grab;
     user-select: none;
-    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+    transition: transform 0.1s;
 }
 
-.letter.bold {
-    font-weight: 700;
+.word-block:active {
+    cursor: grabbing;
 }
 
-.letter.selected {
-    outline: 2px solid rgba(100, 150, 255, 0.3);
-    outline-offset: 4px;
-    background: rgba(100, 150, 255, 0.05);
-    padding: 4px 8px;
-    border-radius: 3px;
+.word-block.selected {
+    outline: 3px dashed rgba(255, 100, 100, 0.6);
+    outline-offset: 8px;
+    transform: scale(1.05);
 }
 
-.letter.placed {
-    color: rgba(0, 0, 0, 0.9);
+.word-block.dragging {
+    box-shadow:
+        5px 5px 0px rgba(0, 0, 0, 0.4),
+        8px 8px 16px rgba(0, 0, 0, 0.25);
 }
 
-/* Placed letters on canvas */
-.placed-letter {
-    position: absolute;
-    font-size: 64px;
-    font-weight: 300;
-    color: rgba(0, 0, 0, 0.85);
-    user-select: none;
-    transform-origin: center;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+/* Individual letters in word blocks - ransom style */
+.ransom-letter {
+    display: inline-block;
+    padding: 2px 4px;
+    line-height: 1;
 }
 
-.placed-letter.bold {
-    font-weight: 700;
-    color: rgba(0, 0, 0, 0.95);
+/* Rotating letters effect */
+.word-block.rotating {
+    outline: 3px solid rgba(100, 150, 255, 0.6);
+    outline-offset: 8px;
+    animation: pulse-rotate 0.3s ease-in-out;
 }
 
-.placed-letter.selected {
-    outline: 2px solid rgba(100, 150, 255, 0.4);
-    outline-offset: 6px;
-    border-radius: 4px;
-}
-
-.placed-letter.rotating {
-    outline: 2px solid rgba(255, 100, 100, 0.4);
-    outline-offset: 6px;
-    border-radius: 4px;
+@keyframes pulse-rotate {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
 }
 
 /* Selection markers */
@@ -179,11 +220,32 @@ body::before {
             0deg,
             transparent,
             transparent 2px,
+            rgba(0, 0, 0, 0.015) 2px,
+            rgba(0, 0, 0, 0.015) 4px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 2px,
             rgba(0, 0, 0, 0.01) 2px,
             rgba(0, 0, 0, 0.01) 4px
         );
     pointer-events: none;
     z-index: 9999;
+}
+
+/* Newspaper texture overlay */
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.03;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4"/></filter><rect width="200" height="200" filter="url(%23noise)" opacity="0.3"/></svg>');
+    pointer-events: none;
+    z-index: 9998;
 }
 
 /* Animation for letter pickup */

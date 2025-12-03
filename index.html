@@ -19,8 +19,14 @@
         <!-- Main canvas for composition -->
         <canvas id="composition-canvas"></canvas>
 
-        <!-- Letter cloud container -->
-        <div id="letter-cloud"></div>
+        <!-- Word input interface -->
+        <div id="word-input-panel">
+            <input type="text" id="word-input" placeholder="Type a word..." maxlength="20">
+            <div id="input-hint">Type & pinch to create word blocks</div>
+        </div>
+
+        <!-- Word blocks container -->
+        <div id="word-blocks"></div>
 
         <!-- Selection markers -->
         <div id="selection-marker" class="marker"></div>

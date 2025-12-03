@@ -1,7 +1,7 @@
-// Hand-Tracked Composition Tool
-// MediaPipe-based gesture interaction for letter composition
+// Hand-Tracked Ransom Letter Composition Tool
+// MediaPipe-based gesture interaction for word creation
 
-class HandTrackedComposer {
+class RansomLetterComposer {
     constructor() {
         // Canvas and contexts
         this.canvas = document.getElementById('composition-canvas');
@@ -13,7 +13,9 @@ class HandTrackedComposer {
         this.video = document.getElementById('camera');
 
         // UI elements
-        this.letterCloud = document.getElementById('letter-cloud');
+        this.wordInput = document.getElementById('word-input');
+        this.wordInputPanel = document.getElementById('word-input-panel');
+        this.wordBlocksContainer = document.getElementById('word-blocks');
         this.selectionMarker = document.getElementById('selection-marker');
         this.rotationIndicator = document.getElementById('rotation-indicator');
         this.gestureStatus = document.getElementById('gesture-status');
@@ -24,21 +26,58 @@ class HandTrackedComposer {
 
         // State
         this.hands = [];
-        this.letters = [];
-        this.placedLetters = [];
-        this.selectedLetter = null;
+        this.wordBlocks = [];
+        this.selectedBlock = null;
         this.isDragging = false;
         this.isRotating = false;
         this.previousHandPositions = [];
         this.gestureVelocity = 0;
         this.swipeStartX = null;
         this.swipeStartTime = null;
+        this.inputPanelVisible = true;
 
-        // Letter pool
-        this.letterPool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        // Ransom letter fonts
+        this.fonts = [
+            'Georgia',
+            'Times New Roman',
+            'Arial Black',
+            'Impact',
+            'Comic Sans MS',
+            'Courier New',
+            'Trebuchet MS',
+            'Verdana',
+            'Palatino',
+            'Garamond',
+            'Rockwell',
+            'Franklin Gothic Medium'
+        ];
+
+        // Ransom letter colors
+        this.colors = [
+            '#000000', '#1a1a1a', '#333333',  // Blacks
+            '#8B0000', '#DC143C', '#B22222',  // Reds
+            '#00008B', '#0000CD', '#1E90FF',  // Blues
+            '#006400', '#228B22', '#32CD32',  // Greens
+            '#8B008B', '#9370DB', '#BA55D3',  // Purples
+            '#FF8C00', '#FFA500', '#DAA520',  // Oranges
+        ];
+
+        // Background colors for paper cutout effect
+        this.backgroundColors = [
+            '#FFFFFF', '#FFFAF0', '#FFF5EE', '#F5F5DC',
+            '#FFEFD5', '#FFE4B5', '#FFDAB9', '#FFE4E1',
+            '#E6E6FA', '#F0F8FF', '#F0FFF0', '#FFF8DC'
+        ];
+
+        // Input handling
+        this.wordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && this.wordInput.value.trim()) {
+                this.createWordBlock(this.wordInput.value.trim());
+                this.wordInput.value = '';
+            }
+        });
 
         // Initialize
-        this.initLetterCloud();
         this.initMediaPipe();
         this.animate();
     }
@@ -48,34 +87,86 @@ class HandTrackedComposer {
         this.canvas.height = window.innerHeight;
     }
 
-    initLetterCloud() {
-        // Create floating letter cloud
-        const cloudCount = 26;
-        const margin = 100;
+    createWordBlock(word) {
+        // Create word block element
+        const blockEl = document.createElement('div');
+        blockEl.className = 'word-block';
 
-        this.letterPool.forEach((letter, index) => {
-            const letterEl = document.createElement('div');
-            letterEl.className = 'letter';
-            letterEl.textContent = letter;
-            letterEl.dataset.letter = letter;
+        // Create individual letters with random styling
+        const letters = word.toUpperCase().split('').map(char => {
+            const letterSpan = document.createElement('span');
+            letterSpan.className = 'ransom-letter';
+            letterSpan.textContent = char;
 
-            // Random position in upper portion of screen
-            const x = margin + Math.random() * (window.innerWidth - margin * 2);
-            const y = margin + Math.random() * (window.innerHeight * 0.4);
+            // Random font
+            const font = this.fonts[Math.floor(Math.random() * this.fonts.length)];
+            letterSpan.style.fontFamily = font;
 
-            letterEl.style.left = x + 'px';
-            letterEl.style.top = y + 'px';
+            // Random size variation
+            const size = 36 + Math.floor(Math.random() * 24);
+            letterSpan.style.fontSize = size + 'px';
 
-            this.letterCloud.appendChild(letterEl);
+            // Random color
+            const color = this.colors[Math.floor(Math.random() * this.colors.length)];
+            letterSpan.style.color = color;
 
-            this.letters.push({
-                element: letterEl,
-                char: letter,
-                x: x,
-                y: y,
-                available: true
-            });
+            // Random weight
+            const weight = Math.random() > 0.5 ? 'bold' : 'normal';
+            letterSpan.style.fontWeight = weight;
+
+            // Random slight rotation
+            const rotation = -3 + Math.random() * 6;
+            letterSpan.style.transform = `rotate(${rotation}deg)`;
+
+            // Random background (some letters get paper cutout backgrounds)
+            if (Math.random() > 0.3) {
+                const bgColor = this.backgroundColors[Math.floor(Math.random() * this.backgroundColors.length)];
+                letterSpan.style.backgroundColor = bgColor;
+                letterSpan.style.padding = '2px 4px';
+            }
+
+            return letterSpan;
         });
+
+        letters.forEach(letter => blockEl.appendChild(letter));
+
+        // Random block background
+        const blockBg = this.backgroundColors[Math.floor(Math.random() * this.backgroundColors.length)];
+        blockEl.style.backgroundColor = blockBg;
+
+        // Random slight rotation for entire block
+        const blockRotation = -5 + Math.random() * 10;
+
+        // Position near input or at screen center
+        const x = window.innerWidth / 2 - 100;
+        const y = window.innerHeight / 2 + 100;
+
+        blockEl.style.left = x + 'px';
+        blockEl.style.top = y + 'px';
+        blockEl.style.transform = `rotate(${blockRotation}deg)`;
+
+        this.wordBlocksContainer.appendChild(blockEl);
+
+        // Store block data
+        const blockData = {
+            element: blockEl,
+            word: word,
+            x: x,
+            y: y,
+            rotation: blockRotation,
+            baseRotation: blockRotation
+        };
+
+        this.wordBlocks.push(blockData);
+
+        // Hide input panel after first word
+        if (this.inputPanelVisible) {
+            this.wordInputPanel.style.opacity = '0';
+            this.wordInputPanel.style.pointerEvents = 'none';
+            this.inputPanelVisible = false;
+        }
+
+        this.showStatus(`"${word}" created!`);
     }
 
     async initMediaPipe() {
@@ -157,12 +248,12 @@ class HandTrackedComposer {
     drawHandLandmarks(ctx, landmarks, width, height) {
         // Draw connections
         const connections = [
-            [0, 1], [1, 2], [2, 3], [3, 4], // Thumb
-            [0, 5], [5, 6], [6, 7], [7, 8], // Index
-            [0, 9], [9, 10], [10, 11], [11, 12], // Middle
-            [0, 13], [13, 14], [14, 15], [15, 16], // Ring
-            [0, 17], [17, 18], [18, 19], [19, 20], // Pinky
-            [5, 9], [9, 13], [13, 17] // Palm
+            [0, 1], [1, 2], [2, 3], [3, 4],
+            [0, 5], [5, 6], [6, 7], [7, 8],
+            [0, 9], [9, 10], [10, 11], [11, 12],
+            [0, 13], [13, 14], [14, 15], [15, 16],
+            [0, 17], [17, 18], [18, 19], [19, 20],
+            [5, 9], [9, 13], [13, 17]
         ];
 
         ctx.strokeStyle = 'rgba(100, 150, 255, 0.6)';
@@ -219,21 +310,20 @@ class HandTrackedComposer {
 
         // Handle pinch gestures
         if (isPinching && !this.isDragging) {
-            // Try to pick a letter
-            const letter = this.getLetterAtPosition(indexTip.x, indexTip.y);
-            if (letter && letter.available) {
-                this.pickLetter(letter);
+            // Try to pick a word block
+            const block = this.getBlockAtPosition(indexTip.x, indexTip.y);
+            if (block) {
+                this.pickBlock(block);
                 this.isDragging = true;
-                this.showStatus('Letter picked');
+                this.showStatus('Dragging word');
             }
-        } else if (isPinching && this.isDragging && this.selectedLetter) {
-            // Drag the letter
-            this.dragLetter(indexTip.x, indexTip.y);
-        } else if (!isPinching && this.isDragging && this.selectedLetter) {
-            // Release the letter
-            this.placeLetter(indexTip.x, indexTip.y);
+        } else if (isPinching && this.isDragging && this.selectedBlock) {
+            // Drag the block
+            this.dragBlock(indexTip.x, indexTip.y);
+        } else if (!isPinching && this.isDragging && this.selectedBlock) {
+            // Release the block
+            this.releaseBlock();
             this.isDragging = false;
-            this.showStatus('Letter placed');
         }
 
         // Detect swipe
@@ -241,7 +331,7 @@ class HandTrackedComposer {
     }
 
     processTwoHandGestures(hand1, hand2) {
-        // Two-hand rotation
+        // Two-hand rotation for selected block
         const center1 = this.getHandCenter(hand1);
         const center2 = this.getHandCenter(hand2);
 
@@ -253,22 +343,29 @@ class HandTrackedComposer {
         this.rotationIndicator.style.left = screenCenter1.x + 'px';
         this.rotationIndicator.style.top = screenCenter1.y + 'px';
 
-        if (!this.isRotating) {
-            this.isRotating = true;
-            this.rotationStartAngle = Math.atan2(
-                screenCenter2.y - screenCenter1.y,
-                screenCenter2.x - screenCenter1.x
-            );
-            this.showStatus('Rotation mode');
-        } else {
-            const currentAngle = Math.atan2(
-                screenCenter2.y - screenCenter1.y,
-                screenCenter2.x - screenCenter1.x
-            );
+        // Get block under first hand
+        const block = this.getBlockAtPosition(screenCenter1.x, screenCenter1.y);
 
-            const rotationDelta = currentAngle - this.rotationStartAngle;
-            this.rotateComposition(rotationDelta);
-            this.rotationStartAngle = currentAngle;
+        if (block) {
+            if (!this.isRotating) {
+                this.isRotating = true;
+                this.selectedBlock = block;
+                block.element.classList.add('rotating');
+                this.rotationStartAngle = Math.atan2(
+                    screenCenter2.y - screenCenter1.y,
+                    screenCenter2.x - screenCenter1.x
+                );
+                this.showStatus('Rotating word');
+            } else {
+                const currentAngle = Math.atan2(
+                    screenCenter2.y - screenCenter1.y,
+                    screenCenter2.x - screenCenter1.x
+                );
+
+                const rotationDelta = (currentAngle - this.rotationStartAngle) * (180 / Math.PI);
+                this.rotateBlock(block, rotationDelta);
+                this.rotationStartAngle = currentAngle;
+            }
         }
     }
 
@@ -283,7 +380,6 @@ class HandTrackedComposer {
             Math.pow(thumbTip.z - indexTip.z, 2)
         );
 
-        // Threshold for pinch (adjusted for hand landmark scale)
         return distance < 0.05;
     }
 
@@ -305,7 +401,6 @@ class HandTrackedComposer {
                 this.swipeStartTime = null;
                 this.showStatus('Canvas cleared!');
             } else if (deltaTime > 1000) {
-                // Reset if too slow
                 this.swipeStartX = indexTip.x;
                 this.swipeStartTime = currentTime;
             }
@@ -329,91 +424,82 @@ class HandTrackedComposer {
         }
     }
 
-    getLetterAtPosition(x, y) {
-        for (let letter of this.letters) {
-            if (!letter.available) continue;
+    getBlockAtPosition(x, y) {
+        // Check in reverse order (top blocks first)
+        for (let i = this.wordBlocks.length - 1; i >= 0; i--) {
+            const block = this.wordBlocks[i];
+            const rect = block.element.getBoundingClientRect();
 
-            const rect = letter.element.getBoundingClientRect();
             if (x >= rect.left && x <= rect.right &&
                 y >= rect.top && y <= rect.bottom) {
-                return letter;
+                return block;
             }
         }
         return null;
     }
 
-    pickLetter(letter) {
-        this.selectedLetter = letter;
-        letter.element.classList.add('selected', 'picking-up');
-        letter.available = false;
+    pickBlock(block) {
+        this.selectedBlock = block;
+        block.element.classList.add('selected', 'dragging');
 
-        setTimeout(() => {
-            letter.element.classList.remove('picking-up');
-        }, 300);
+        // Store offset from cursor to block position
+        this.dragOffsetX = block.x - this.previousHandPositions[this.previousHandPositions.length - 1].x;
+        this.dragOffsetY = block.y - this.previousHandPositions[this.previousHandPositions.length - 1].y;
     }
 
-    dragLetter(x, y) {
-        if (!this.selectedLetter) return;
+    dragBlock(x, y) {
+        if (!this.selectedBlock) return;
 
-        this.selectedLetter.element.style.left = (x - 24) + 'px';
-        this.selectedLetter.element.style.top = (y - 24) + 'px';
+        // Update position with offset
+        const newX = x + (this.dragOffsetX || 0);
+        const newY = y + (this.dragOffsetY || 0);
+
+        this.selectedBlock.x = newX;
+        this.selectedBlock.y = newY;
+
+        this.selectedBlock.element.style.left = newX + 'px';
+        this.selectedBlock.element.style.top = newY + 'px';
     }
 
-    placeLetter(x, y) {
-        if (!this.selectedLetter) return;
+    releaseBlock() {
+        if (!this.selectedBlock) return;
 
-        // Determine style based on velocity
-        const isBold = this.gestureVelocity > 15;
-
-        // Create placed letter
-        const placedLetter = {
-            char: this.selectedLetter.char,
-            x: x,
-            y: y,
-            rotation: 0,
-            bold: isBold,
-            scale: 1
-        };
-
-        this.placedLetters.push(placedLetter);
-
-        // Hide cloud letter
-        this.selectedLetter.element.style.opacity = '0.3';
-        this.selectedLetter.element.classList.remove('selected');
-
-        this.selectedLetter = null;
+        this.selectedBlock.element.classList.remove('selected', 'dragging');
+        this.selectedBlock = null;
     }
 
-    rotateComposition(angle) {
-        // Rotate all placed letters around screen center
-        const centerX = this.canvas.width / 2;
-        const centerY = this.canvas.height / 2;
-
-        this.placedLetters.forEach(letter => {
-            letter.rotation = (letter.rotation || 0) + angle;
-        });
+    rotateBlock(block, deltaDegrees) {
+        block.rotation += deltaDegrees;
+        block.element.style.transform = `rotate(${block.rotation}deg)`;
     }
 
     clearCanvas() {
-        // Animate clear
-        this.placedLetters.forEach((letter, index) => {
+        // Remove all word blocks
+        this.wordBlocks.forEach(block => {
+            block.element.classList.add('clearing');
             setTimeout(() => {
-                this.placedLetters.splice(index, 1);
-            }, index * 20);
+                block.element.remove();
+            }, 400);
         });
 
-        this.placedLetters = [];
+        this.wordBlocks = [];
+        this.selectedBlock = null;
 
-        // Reset letter cloud
-        this.letters.forEach(letter => {
-            letter.available = true;
-            letter.element.style.opacity = '1';
-        });
+        // Show input panel again
+        this.wordInputPanel.style.opacity = '1';
+        this.wordInputPanel.style.pointerEvents = 'all';
+        this.inputPanelVisible = true;
+        this.wordInput.focus();
     }
 
     resetGestures() {
         this.selectionMarker.classList.remove('active');
         this.rotationIndicator.classList.remove('active');
+
+        if (this.isRotating && this.selectedBlock) {
+            this.selectedBlock.element.classList.remove('rotating');
+        }
+
         this.isRotating = false;
         this.swipeStartX = null;
     }
@@ -428,7 +514,6 @@ class HandTrackedComposer {
     }
 
     getHandCenter(hand) {
-        // Get center of palm (average of wrist and middle finger base)
         const wrist = hand[0];
         const middleBase = hand[9];
 
@@ -453,36 +538,6 @@ class HandTrackedComposer {
         // Clear canvas
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-        // Draw placed letters
-        this.placedLetters.forEach(letter => {
-            this.ctx.save();
-
-            this.ctx.translate(letter.x, letter.y);
-            this.ctx.rotate(letter.rotation || 0);
-
-            this.ctx.font = letter.bold ? 'bold 64px -apple-system, sans-serif' : '300 64px -apple-system, sans-serif';
-            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
-            this.ctx.textAlign = 'center';
-            this.ctx.textBaseline = 'middle';
-
-            // Subtle shadow for tactile feel
-            this.ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
-            this.ctx.shadowBlur = 4;
-            this.ctx.shadowOffsetX = 2;
-            this.ctx.shadowOffsetY = 2;
-
-            this.ctx.fillText(letter.char, 0, 0);
-
-            // Visual feedback for rotation mode
-            if (this.isRotating) {
-                this.ctx.strokeStyle = 'rgba(255, 100, 100, 0.4)';
-                this.ctx.lineWidth = 2;
-                this.ctx.strokeRect(-40, -40, 80, 80);
-            }
-
-            this.ctx.restore();
-        });
-
         requestAnimationFrame(() => this.animate());
     }
 }
@@ -490,8 +545,8 @@ class HandTrackedComposer {
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
-        new HandTrackedComposer();
+        new RansomLetterComposer();
     });
 } else {
-    new HandTrackedComposer();
+    new RansomLetterComposer();
 }
