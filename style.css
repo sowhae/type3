@@ -1,0 +1,208 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    background: #f5f5f0;
+}
+
+#app {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+}
+
+/* Hidden camera video for processing */
+#camera {
+    display: none;
+}
+
+/* Camera thumbnail - small, corner positioned */
+#camera-thumbnail {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 120px;
+    height: 90px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    background: #000;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+#thumbnail-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Main composition canvas */
+#composition-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: none;
+}
+
+/* Letter cloud */
+#letter-cloud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.letter {
+    position: absolute;
+    font-size: 48px;
+    font-weight: 300;
+    color: rgba(0, 0, 0, 0.7);
+    transition: opacity 0.2s;
+    user-select: none;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.letter.bold {
+    font-weight: 700;
+}
+
+.letter.selected {
+    outline: 2px solid rgba(100, 150, 255, 0.3);
+    outline-offset: 4px;
+    background: rgba(100, 150, 255, 0.05);
+    padding: 4px 8px;
+    border-radius: 3px;
+}
+
+.letter.placed {
+    color: rgba(0, 0, 0, 0.9);
+}
+
+/* Placed letters on canvas */
+.placed-letter {
+    position: absolute;
+    font-size: 64px;
+    font-weight: 300;
+    color: rgba(0, 0, 0, 0.85);
+    user-select: none;
+    transform-origin: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.placed-letter.bold {
+    font-weight: 700;
+    color: rgba(0, 0, 0, 0.95);
+}
+
+.placed-letter.selected {
+    outline: 2px solid rgba(100, 150, 255, 0.4);
+    outline-offset: 6px;
+    border-radius: 4px;
+}
+
+.placed-letter.rotating {
+    outline: 2px solid rgba(255, 100, 100, 0.4);
+    outline-offset: 6px;
+    border-radius: 4px;
+}
+
+/* Selection markers */
+.marker {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+#selection-marker {
+    background: rgba(100, 150, 255, 0.5);
+    border: 2px solid rgba(100, 150, 255, 0.8);
+}
+
+#rotation-indicator {
+    background: rgba(255, 100, 100, 0.5);
+    border: 2px solid rgba(255, 100, 100, 0.8);
+}
+
+.marker.active {
+    opacity: 1;
+}
+
+/* Status display */
+#status {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1000;
+}
+
+#gesture-status {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #333;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+#gesture-status.active {
+    opacity: 1;
+}
+
+/* Collaged, tactile aesthetic touches */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            rgba(0, 0, 0, 0.01) 2px,
+            rgba(0, 0, 0, 0.01) 4px
+        );
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* Animation for letter pickup */
+@keyframes pickup {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.letter.picking-up {
+    animation: pickup 0.3s ease-out;
+}
+
+/* Swipe feedback */
+@keyframes swipe-clear {
+    0% { opacity: 1; transform: translateX(0); }
+    100% { opacity: 0; transform: translateX(100px); }
+}
+
+.clearing {
+    animation: swipe-clear 0.4s ease-out;
+}

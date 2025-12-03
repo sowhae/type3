@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand-Tracked Composition Tool</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Camera feed (hidden, used for processing) -->
+        <video id="camera" autoplay playsinline></video>
+
+        <!-- Camera thumbnail -->
+        <div id="camera-thumbnail">
+            <canvas id="thumbnail-canvas"></canvas>
+        </div>
+
+        <!-- Main canvas for composition -->
+        <canvas id="composition-canvas"></canvas>
+
+        <!-- Letter cloud container -->
+        <div id="letter-cloud"></div>
+
+        <!-- Selection markers -->
+        <div id="selection-marker" class="marker"></div>
+        <div id="rotation-indicator" class="marker"></div>
+
+        <!-- Status indicators -->
+        <div id="status">
+            <div id="gesture-status"></div>
+        </div>
+    </div>
+
+    <!-- MediaPipe Hand Tracking -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <script src="app.js"></script>
+</body>
+</html>

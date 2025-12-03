@@ -1,0 +1,28 @@
+{
+  "name": "hand-tracked-composition-tool",
+  "version": "1.0.0",
+  "description": "Camera-based composition tool using MediaPipe hand tracking for gestural letter placement",
+  "main": "app.js",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "serve": "python3 -m http.server 8000"
+  },
+  "keywords": [
+    "mediapipe",
+    "hand-tracking",
+    "gesture-control",
+    "composition",
+    "typography",
+    "interactive"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {},
+  "browser": {
+    "@mediapipe/hands": "https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js",
+    "@mediapipe/camera_utils": "https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js",
+    "@mediapipe/control_utils": "https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js",
+    "@mediapipe/drawing_utils": "https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+  }
+}
